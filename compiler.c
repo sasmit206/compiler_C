@@ -79,50 +79,71 @@ void declaration(void) {
     match(";");
 }
 
-void variable(void) {
-    if (lookup(tokens[pos]) == -1)
-        error("Expected a declared variable");
-    pos++;
+// Each operator creates one temporary. Each assignment adds one line.
+char temp[200][10];
+char code[200][128];
+int tempCount = 0;
+int lines = 0;
+
+char *generate(char *left, char op, char *right) {
+    char *name = temp[tempCount];
+    tempCount++;
+    snprintf(name, 10, "t%d", tempCount);
+    snprintf(code[lines], 128, "%s = %s %c %s", name, left, op, right);
+    lines++;
+    return name;
 }
 
-void expression(void);
+char *variable(void) {
+    if (lookup(tokens[pos]) == -1)
+        error("Expected a declared variable");
+    return tokens[pos++];
+}
+
+char *expression(void);
 
 // factor -> number | variable | ( expression )
-void factor(void) {
+char *factor(void) {
     if (tokens[pos][0] == '(') {
         match("(");
-        expression();
+        char *result = expression();
         match(")");
-    } else if (isdigit((unsigned char)tokens[pos][0])) {
-        pos++;
-    } else {
-        variable();
+        return result;
     }
+    if (isdigit((unsigned char)tokens[pos][0]))
+        return tokens[pos++];
+    return variable();
 }
 
 // term -> factor { (* or /) factor }
-void term(void) {
-    factor();
+char *term(void) {
+    char *left = factor();
     while (tokens[pos][0] == '*' || tokens[pos][0] == '/') {
-        pos++;
-        factor();
+        char op = tokens[pos++][0];
+        char *right = factor();
+        left = generate(left, op, right);
     }
+    return left;
 }
 
 // expression -> term { (+ or -) term }
-void expression(void) {
-    term();
+char *expression(void) {
+    char *left = term();
     while (tokens[pos][0] == '+' || tokens[pos][0] == '-') {
-        pos++;
-        term();
+        char op = tokens[pos++][0];
+        char *right = term();
+        left = generate(left, op, right);
     }
+    return left;
 }
 
 void assignment(void) {
-    variable();
+    char *name = variable();
     match("=");
-    expression();
+    char *result = expression();
     match(";");
+    snprintf(code[lines], 128, "%s = %s", name, result);
+    lines++;
 }
 
 int main(int argc, char *argv[]) {
@@ -160,5 +181,9 @@ int main(int argc, char *argv[]) {
     printf("Symbol table\n");
     for (int i = 0; i < total; i++)
         printf("%s\tint\n", symbols[i]);
+    printf("\nThree-address code\n");
+    for (int i = 0; i < lines; i++)
+        printf("%s\n", code[i]);
+
     return 0;
 }
