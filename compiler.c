@@ -79,6 +79,26 @@ void declaration(void) {
     match(";");
 }
 
+void variable(void) {
+    if (lookup(tokens[pos]) == -1)
+        error("Expected a declared variable");
+    pos++;
+}
+
+void factor(void) {
+    if (isdigit((unsigned char)tokens[pos][0]))
+        pos++;
+    else
+        variable();
+}
+
+void assignment(void) {
+    variable();
+    match("=");
+    factor();
+    match(";");
+}
+
 int main(int argc, char *argv[]) {
     char line[256];
 
@@ -108,6 +128,8 @@ int main(int argc, char *argv[]) {
     fclose(fp);
     while (strcmp(tokens[pos], "int") == 0)
         declaration();
+    while (pos < count)
+        assignment();
 
     printf("Symbol table\n");
     for (int i = 0; i < total; i++)

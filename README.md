@@ -9,3 +9,4 @@ gcc compiler.c -o compiler
 ```
 
 Declarations such as `int a;` are entered into a symbol table.
+Assignments can use a number or a declared variable.
