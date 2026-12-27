@@ -43,6 +43,42 @@ void tokenize(char line[]) {
     }
 }
 
+int pos = 0;
+char symbols[30][32];
+int total = 0;
+
+int lookup(char name[]) {
+    for (int i = 0; i < total; i++) {
+        if (strcmp(symbols[i], name) == 0)
+            return i;
+    }
+    return -1;
+}
+
+void match(char expected[]) {
+    if (strcmp(tokens[pos], expected) != 0) {
+        printf("Expected %s at token %d\n", expected, pos + 1);
+        exit(1);
+    }
+    pos++;
+}
+
+void declaration(void) {
+    match("int");
+    char *name = tokens[pos];
+    if (!isalpha((unsigned char)name[0]) || strcmp(name, "int") == 0)
+        error("Expected a variable name");
+    if (lookup(name) != -1)
+        error("Variable already declared");
+    if (total == 30)
+        error("Symbol table full");
+
+    strcpy(symbols[total], name);
+    total++;
+    pos++;
+    match(";");
+}
+
 int main(int argc, char *argv[]) {
     char line[256];
 
@@ -70,8 +106,11 @@ int main(int argc, char *argv[]) {
     }
 
     fclose(fp);
-    for (int i = 0; i < count; i++)
-        printf("%s ", tokens[i]);
-    printf("\n");
+    while (strcmp(tokens[pos], "int") == 0)
+        declaration();
+
+    printf("Symbol table\n");
+    for (int i = 0; i < total; i++)
+        printf("%s\tint\n", symbols[i]);
     return 0;
 }
