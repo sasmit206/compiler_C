@@ -85,17 +85,43 @@ void variable(void) {
     pos++;
 }
 
+void expression(void);
+
+// factor -> number | variable | ( expression )
 void factor(void) {
-    if (isdigit((unsigned char)tokens[pos][0]))
+    if (tokens[pos][0] == '(') {
+        match("(");
+        expression();
+        match(")");
+    } else if (isdigit((unsigned char)tokens[pos][0])) {
         pos++;
-    else
+    } else {
         variable();
+    }
+}
+
+// term -> factor { (* or /) factor }
+void term(void) {
+    factor();
+    while (tokens[pos][0] == '*' || tokens[pos][0] == '/') {
+        pos++;
+        factor();
+    }
+}
+
+// expression -> term { (+ or -) term }
+void expression(void) {
+    term();
+    while (tokens[pos][0] == '+' || tokens[pos][0] == '-') {
+        pos++;
+        term();
+    }
 }
 
 void assignment(void) {
     variable();
     match("=");
-    factor();
+    expression();
     match(";");
 }
 
