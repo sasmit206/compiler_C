@@ -80,8 +80,9 @@ void declaration(void) {
 }
 
 // Each operator creates one temporary. Each assignment adds one line.
-char temp[200][10];
-char code[200][128];
+// Each output line needs at least two input tokens (200 tokens maximum).
+char temp[100][10];
+char code[100][128];
 int tempCount = 0;
 int lines = 0;
 

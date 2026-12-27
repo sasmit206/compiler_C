@@ -1,0 +1,10 @@
+// Find the average of three marks
+int maths;
+int physics;
+int chemistry;
+int average;
+
+maths = 75;
+physics = 80;
+chemistry = 85;
+average = (maths + physics + chemistry) / 3;

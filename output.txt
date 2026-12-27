@@ -1,0 +1,14 @@
+Symbol table
+maths	int
+physics	int
+chemistry	int
+average	int
+
+Three-address code
+maths = 75
+physics = 80
+chemistry = 85
+t1 = maths + physics
+t2 = t1 + chemistry
+t3 = t2 / 3
+average = t3
