@@ -1,0 +1,21 @@
+#define SIZE 4
+int main() {
+    int marks[SIZE], i, passed;
+    char grade;
+    marks[0] = 32;
+    marks[1] = 60;
+    marks[2] = 40;
+    marks[3] = 28;
+    i = 0;
+    passed = 0;
+
+    while (i < SIZE) {
+        if (marks[i] >= 40) {
+            grade = 'P';
+            passed = passed + 1;
+        } else {
+            grade = 'F';
+        }
+        i = i + 1;
+    }
+}

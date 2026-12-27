@@ -1,52 +1,83 @@
 # compiler_C
 
-A mini compiler design lab project in one C file. It reads integer declarations
-and assignments, builds a symbol table and prints three-address code.
+A small compiler design project in one C file. It reads a subset of C, builds
+a symbol table and generates three-address code. The parser covers the
+[Lab 8 grammar](https://github.com/AdityaSinha149/College/blob/main/Sem6/CD/Lab/Lab8/q1.c)
+using recursive descent.
 
-## Compile and run
+## Build and try it
 
 ```sh
-gcc compiler.c -o compiler
-./compiler input.txt
+gcc -std=c11 -Wall -Wextra compiler.c -o compiler
+./compiler branching.txt
+sh test.sh
 ```
 
-The last statement in [input.txt](input.txt) is `c = a + b * 2;`.
-Multiplication comes first, so the compiler generates these steps.
+[branching.txt](branching.txt) stores four marks in an array and counts how
+many reach 40. The loop tests each mark, gives it a grade and advances to the
+next element. Two marks pass.
 
-```text
-t1 = b * 2
-t2 = a + t1
-c = t2
+```c
+while (i < SIZE) {
+    if (marks[i] >= 40) {
+        grade = 'P';
+        passed = passed + 1;
+    } else {
+        grade = 'F';
+    }
+    i = i + 1;
+}
 ```
 
-The names `t1` and `t2` hold intermediate results. Each line contains at most
-one arithmetic operation.
+Read the generated code from `L1:` to see the loop. A false loop condition
+jumps to `L2`. A failing mark jumps to `L3` for the else block. A passing mark
+increments the counter and jumps to `L4`. Both paths increment `i` before
+jumping back to `L1`.
 
-## Lab exercise
+The compiler prints intermediate code. It does not execute the program.
 
-Run `./compiler average.txt` to compile a program for the average of three marks.
-Compare the result with [output.txt](output.txt). The parentheses in
-`average = (maths + physics + chemistry) / 3;` make both additions happen
-before division. Remove them and see which operation moves up.
+## Examples
 
-Run `./compiler invalid.txt` to see the error for an undeclared variable.
-Try adding `int b;` directly below `int a;` and run it again.
+| Command | What to check |
+| --- | --- |
+| `./compiler input.txt` | Multiplication happens before addition in `a + b * 2`. |
+| `./compiler average.txt` | Parentheses group the additions. Compare with [output.txt](output.txt). |
+| `./compiler lab8.txt` | The Lab 8 example with a declaration added for `y`. |
+| `./compiler invalid.txt` | The compiler reports the line and column of undeclared `b`. |
+| `./compiler --syntax-only invalid.txt` | The assignment has valid syntax. This mode skips name and array-use checks and prints no code. |
+
+The [original Lab 8 input](https://github.com/AdityaSinha149/College/blob/main/Sem6/CD/Lab/Lab8/inp.txt)
+initializes `x` in its declaration and uses `y` without declaring it.
+Use `--syntax-only` to parse it unchanged. Normal compilation requires
+every variable to be declared.
+
+## Supported syntax
+
+- Use `main()`, `int main()` or `void main()` with braces, or write a short
+  sequence of declarations and statements without a wrapper.
+- Declare `int` and `char` variables before the statements. Comma lists,
+  scalar initializers and fixed one-dimensional arrays are supported.
+  For example, `int i = 0, marks[4];` declares two names.
+- Use assignments, indexed reads and writes, parentheses, numbers and
+  simple character literals such as `'P'`. Names may contain letters,
+  digits and underscores and cannot begin with a digit.
+- Arithmetic operators are `+`, `-`, `*`, `/` and `%`. An expression may
+  compare two arithmetic results using `<`, `<=`, `>`, `>=`, `==` or `!=`.
+- Use `if`, `if-else` and `while` with braces. Blocks can nest.
+- The scanner removes `//` and `/* ... */` comments, skips `#include` lines
+  and replaces simple object-like `#define` names once.
 
 ## How it works
 
-1. Read the file line by line and remove `//` comments.
-2. Split each line into names, numbers and symbols.
-3. Store declared names in a simple array and check for duplicates.
-4. Check assignments using a recursive descent parser. The functions
-   `expression()`, `term()` and `factor()` handle arithmetic precedence.
-5. Generate a temporary variable for each operation and print the code.
+1. The scanner splits the source into tokens and records line and column numbers.
+2. The parser records declarations in an array. Wrapped programs show the
+   global entry for `main` and the local variables with their sizes.
+3. The functions `factor`, `term`, `sum` and `expression` handle precedence.
+   Each arithmetic or comparison operation produces a temporary such as `t1`.
+4. The statement parser generates labels and jumps. The compiler prints
+   the symbol table and instructions only after the entire input passes.
 
-## Scope
-
-Declare one `int` variable per statement before any assignments. Use letters
-only for names, whole numbers, parentheses and binary `+`, `-`, `*`, `/`.
-End every statement with a semicolon.
-
-The compiler stops at intermediate code. It does not execute the program or
-check runtime values. The arrays allow 30 variables, 200 tokens and 31
-characters per token. Keep each line under 255 characters.
+This teaching subset omits functions other than `main`, `return`, `for`,
+logical operators, pointers and runtime bounds checks. It uses fixed arrays
+for up to 1,000 tokens, 100 symbols, 100 macros and 2,000 instructions. Keep
+tokens under 64 bytes and source lines under 511 bytes.
